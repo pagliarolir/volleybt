@@ -1,5 +1,5 @@
 // CORS delle Edge Functions chiamate dall'app: solo dagli indirizzi dell'app.
-// Il segreto APP_ORIGIN (uno o più indirizzi separati da virgola, es. "https://gdl.vercel.app") limita le origini;
+// Il segreto APP_ORIGIN (uno o più indirizzi separati da virgola, es. "https://volleybt.vercel.app") limita le origini;
 // finché non è impostato si accetta qualsiasi origine (le funzioni chiedono comunque il token o un link firmato).
 const allowed = (Deno.env.get("APP_ORIGIN") ?? "").split(",").map((s) => s.trim().replace(/\/$/, "")).filter(Boolean);
 

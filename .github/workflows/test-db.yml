@@ -1,0 +1,26 @@
+# Verifica le regole del database (Leader, eventi, squadre, calendario, risultati, conti, ospiti) su Postgres.
+name: Test database
+
+permissions:
+  contents: read
+
+on:
+  push:
+    paths: ['supabase/**']
+  pull_request:
+    paths: ['supabase/**']
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: PGHOST=localhost PGPORT=5432 bash supabase/tests/run.sh
