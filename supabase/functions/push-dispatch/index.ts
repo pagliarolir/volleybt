@@ -3,6 +3,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.116.0";
 import webpush from "npm:web-push@3.6.7";
 import { signAction } from "../_shared/token.ts";
+import { secretKey } from "../_shared/keys.ts";
 
 const env = (k: string, fallback?: string) => {
   const v = Deno.env.get(k) ?? fallback;
@@ -11,7 +12,7 @@ const env = (k: string, fallback?: string) => {
 };
 
 const SUPABASE_URL = env("SUPABASE_URL");
-const SERVICE_KEY = env("SUPABASE_SERVICE_ROLE_KEY");
+const SERVICE_KEY = secretKey();
 const DISPATCH_SECRET = env("DISPATCH_SECRET");
 const ACTION_SECRET = env("QUICK_ACTION_SECRET");
 

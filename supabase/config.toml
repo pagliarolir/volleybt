@@ -8,4 +8,4 @@ verify_jwt = false   # protetta da x-dispatch-secret
 verify_jwt = false   # protetta da token HMAC firmato
 
 [functions.admin-reset-password]
-verify_jwt = true    # serve un utente collegato; i permessi li controlla il database
+verify_jwt = false   # il login lo controlla la funzione (getUser); verify_jwt non riconosce le chiavi nuove

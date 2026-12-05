@@ -2,6 +2,7 @@
 // Funziona senza email: la password va comunicata in privato e va cambiata al primo accesso.
 import { createClient } from "npm:@supabase/supabase-js@2.116.0";
 import { corsHeaders } from "../_shared/cors.ts";
+import { publicKey, secretKey, supabaseUrl } from "../_shared/keys.ts";
 
 // 12 caratteri senza simboli ambigui (niente 0/o, 1/l/i), in tre gruppi: facile da dettare
 function tempPassword(): string {
@@ -17,11 +18,13 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") return reply(405, { message: "Metodo non consentito" });
 
-  const url = Deno.env.get("SUPABASE_URL")!;
+  const url = supabaseUrl();
   const authHeader = req.headers.get("Authorization") ?? "";
 
-  // il controllo dei permessi gira con l'identità di chi chiama
-  const asCaller = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
+  // il login lo controlla la funzione (getUser chiede a Supabase se il token è valido): il controllo automatico
+  // della piattaforma (verify_jwt) è spento perché non riconosce i token dei progetti con le chiavi nuove.
+  // Il controllo dei permessi gira con l'identità di chi chiama
+  const asCaller = createClient(url, publicKey(), {
     global: { headers: { Authorization: authHeader } },
     auth: { persistSession: false },
   });
@@ -36,7 +39,7 @@ Deno.serve(async (req) => {
     return reply(403, { message: "Non puoi reimpostare la password di questo giocatore." });
   }
 
-  const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  const admin = createClient(url, secretKey(), { auth: { persistSession: false } });
   const temp = tempPassword();
   const { error: updError } = await admin.auth.admin.updateUserById(user_id, { password: temp });
   if (updError) {

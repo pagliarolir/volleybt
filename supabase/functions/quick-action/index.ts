@@ -2,6 +2,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.116.0";
 import { verifyAction } from "../_shared/token.ts";
 import { corsHeaders } from "../_shared/cors.ts";
+import { secretKey, supabaseUrl } from "../_shared/keys.ts";
 
 Deno.serve(async (req) => {
   const cors = corsHeaders(req, "content-type");
@@ -14,7 +15,7 @@ Deno.serve(async (req) => {
     return Response.json({ ok: false, message: "Link scaduto: apri l'app per rispondere." }, { status: 401, headers: cors });
   }
 
-  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+  const db = createClient(supabaseUrl(), secretKey(), {
     auth: { persistSession: false },
   });
   const { data, error } = await db.rpc("quick_action", { p_user: claims.u, p_event: claims.m, p_action: claims.a });

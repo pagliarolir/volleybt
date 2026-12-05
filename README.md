@@ -54,7 +54,7 @@ Servono un account GitHub, uno Supabase e uno Vercel, tutti gratuiti. Calcola ci
 
 **1. Repository.** Il codice sta su GitHub (può essere privato: Vercel pubblica anche da repository privati).
 
-**2. Progetto Supabase.** Crea un progetto, regione europea (es. Francoforte). Da *Project Settings → API* annota l'URL del progetto, l'ID (la parte prima di `.supabase.co`) e la chiave pubblica (*anon* / *publishable*).
+**2. Progetto Supabase.** Crea un progetto, regione europea (es. Francoforte). Da *Project Settings → API* annota l'URL del progetto (senza `/rest/v1/`), l'ID (la parte prima di `.supabase.co`) e la chiave pubblica (*publishable*, `sb_publishable_…`; nei progetti vecchi *anon*). Alla creazione togli la spunta a *Grant API access to new tables automatically*: i permessi li dichiarano le migrazioni.
 
 **3. Accessi.** In *Authentication → Sign In / Providers → Email* disattiva **Confirm email**: il servizio email incluso in Supabase consegna solo agli indirizzi del team del progetto, quindi le conferme non arriverebbero agli amici. In *Authentication → URL Configuration* imposta come Site URL l'indirizzo dell'app su Vercel (es. `https://volleybt.vercel.app`) e aggiungi tra i Redirect URL anche `https://volleybt.vercel.app/nuova-password`.
 
@@ -85,7 +85,7 @@ npx web-push generate-vapid-keys
 | `QUICK_ACTION_SECRET` | un'altra stringa casuale lunga |
 | `APP_ORIGIN` | l'indirizzo dell'app, es. `https://volleybt.vercel.app` (facoltativo: limita chi può chiamare le funzioni dal browser) |
 
-Se pubblichi le funzioni a mano: `push-dispatch` e `quick-action` vanno con `--no-verify-jwt` (sono protette dai segreti), `admin-reset-password` invece senza (serve un utente collegato). `supabase/config.toml` lo dice già alla CLI.
+Se pubblichi le funzioni a mano: tutte e tre vanno con `--no-verify-jwt`. `push-dispatch` e `quick-action` sono protette dai segreti, `admin-reset-password` controlla da sé l'utente collegato (il controllo automatico di Supabase non riconosce le chiavi nuove `sb_publishable_`/`sb_secret_`). `supabase/config.toml` lo dice già alla CLI. Le funzioni leggono le chiavi nuove e, se mancano, quelle vecchie (`supabase/functions/_shared/keys.ts`).
 
 **7. Collegamento database → notifiche.** Apri `scripts/setup-secrets.sql`, sostituisci ID del progetto e `DISPATCH_SECRET`, eseguilo nel *SQL Editor*. Senza questo passo gli avvisi restano solo nella pagina Avvisi.
 
