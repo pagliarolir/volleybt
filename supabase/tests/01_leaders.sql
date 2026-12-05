@@ -12,6 +12,12 @@ select appoint_leader(pid('P2')), appoint_leader(pid('P3'));
 select ok(cardinality(leader_ids()) = 3, 'tre Leader');
 select expect_error($$select appoint_leader(pid('P4'))$$, 'già tre');
 
+-- l'avvio dell'app funziona per tutti (legge cartellino e codice invito, che gli utenti non leggono)
+select ok((bootstrap() -> 'settings') ? 'invite_code', 'avvio del Leader');
+select as_user('P5');
+select ok((bootstrap() -> 'me') is not null and (bootstrap() -> 'settings' ->> 'invite_code') is null, 'avvio di un giocatore');
+select as_user('P1');
+
 -- un Leader non si punisce da solo: serve l'altro Leader
 select as_user('P2');
 select ok(not ((punish_member(pid('P3'), now() + interval '1 day', 'Ritardi')) ->> 'applied')::boolean, 'proposta, non ancora applicata');
