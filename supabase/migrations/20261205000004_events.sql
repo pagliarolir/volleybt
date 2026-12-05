@@ -660,7 +660,9 @@ begin
     'games', coalesce((select jsonb_agg(to_jsonb(g) order by g.round, g.court) from games g where g.event_id = p_event), '[]'::jsonb),
     'jollies', coalesce((select jsonb_agg(to_jsonb(j)) from game_jollies j join games g on g.id = j.game_id where g.event_id = p_event), '[]'::jsonb),
     'standings', coalesce((select jsonb_agg(to_jsonb(s)) from event_standings(p_event) s), '[]'::jsonb),
-    'field_expense', (select jsonb_build_object('id', x.id, 'amount_cents', x.amount_cents, 'payer_id', x.payer_id)
+    'field_expense', (select jsonb_build_object('id', x.id, 'amount_cents', x.amount_cents, 'payer_id', x.payer_id,
+                        'my_share', (select s.amount_cents from pay_shares s where s.expense_id = x.id and s.user_id = auth.uid()
+                                       and s.user_id <> x.payer_id))
                       from pay_expenses x where x.event_id = p_event and x.deleted_at is null limit 1)
   );
 end $$;

@@ -26,6 +26,9 @@ select expect_error($$select pay_add_expense('Campi', 4000, pid('P1'), array[pid
 select as_user('P2');
 select ok((pay_overview() ->> 'field_debt_cents')::int = 1000, 'P2 deve 10 €');
 select ok((pay_overview() -> 'methods' -> 0 ->> 'satispay') = '+393331234567', 'P2 vede il Satispay di chi deve pagare');
+select ok((event_bundle(eid()) -> 'field_expense' ->> 'my_share')::int = 1000, 'nell''evento P2 vede la sua quota');
+select as_user('P1');
+select ok((event_bundle(eid()) -> 'field_expense' ->> 'my_share') is null, 'chi ha pagato i campi non ha quota da saldare');
 select as_user('P3');
 select ok((pay_overview() -> 'methods') @> jsonb_build_array(jsonb_build_object('user_id', pid('P1'))), 'P3 vede i dati di P1');
 
