@@ -26,7 +26,7 @@ jobs:
       - name: Migrazioni
         run: |
           if [ -n "$SUPABASE_DB_URL" ]; then
-            supabase db push --db-url "$SUPABASE_DB_URL" --yes
+            supabase db push --remote="$SUPABASE_DB_URL" --yes
           else
             supabase db push --remote --yes
           fi
