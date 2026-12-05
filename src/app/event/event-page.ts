@@ -38,43 +38,51 @@ import { EventStore } from './event-store';
               <app-icon name="pin" [size]="16" /><span>{{ e.venue_name || e.venue_address }}</span>
             </a>
           }
-          <div class="chips">
-            <span class="chip">{{ e.players_per_team }} vs {{ e.players_per_team }}</span>
-            <span class="chip">{{ setsText() }}</span>
-            <span class="chip tnum">{{ store.booked().length }} iscritt{{ store.booked().length === 1 ? 'o' : 'i' }}</span>
-          </div>
-        </header>
-
-        <section class="cta card" aria-live="polite">
-          @if (store.cancelled()) {
-            <p class="state"><span class="badge negative">Annullato</span> Questo evento non si gioca.</p>
-          } @else if (store.started()) {
-            <p class="state">@if (store.ended()) { Evento concluso. } @else { Si sta giocando. }
-              @if (store.myPosition()) { <span class="muted">Eri iscritto.</span> }</p>
-          } @else if (store.myPosition(); as pos) {
-            <div class="state">
-              <span class="badge" [class.positive]="pos <= store.minPlayers()" [class.primary]="pos > store.minPlayers()">
-                {{ pos <= store.minPlayers() ? 'In campo' : 'Extra' }}</span>
-              <span>Ci sei, sei il <b class="tnum">{{ pos }}º</b>.</span>
+          <!-- in fondo, sulla sabbia (o sul parquet): formato e la propria iscrizione in una riga -->
+          <div class="shore">
+            <div class="chips">
+              <span class="chip">{{ e.players_per_team }} vs {{ e.players_per_team }}</span>
+              <span class="chip">{{ setsText() }}</span>
+              <span class="chip tnum">{{ store.booked().length }} iscritt{{ store.booked().length === 1 ? 'o' : 'i' }}</span>
             </div>
-            <button class="btn" [disabled]="busy()" (click)="setIn(false)">{{ store.closed() ? 'Mi ritiro' : 'Non ci sono più' }}</button>
-          } @else if (session.punishment()) {
-            <p class="state"><app-icon name="alert" [size]="18" /> Sei in punizione: puoi guardare, ma non iscriverti.</p>
-          } @else if (store.closed()) {
-            <p class="state">Iscrizioni chiuse. Per entrare chiedi a un Leader.</p>
-          } @else if (session.yellowCard()) {
-            <p class="state"><i class="yellow-card" aria-hidden="true"></i> Hai un cartellino giallo: salda la quota dei campi per iscriverti.</p>
-            <a class="btn primary" routerLink="/conti">Vai ai Conti</a>
-          } @else {
-            <p class="state muted">Iscrizioni aperte fino a {{ when(e.bookings_close_at) }} ({{ countdown(e.bookings_close_at) }}).</p>
-            <div class="two">
-              <button class="btn primary" [disabled]="busy()" (click)="setIn(true)"><app-icon name="check" [size]="18" />Ci sono</button>
-              @if (store.me()?.status !== 'out') {
-                <button class="btn" [disabled]="busy()" (click)="setIn(false)">Non ci sono</button>
+            <div class="me" aria-live="polite">
+              @if (store.cancelled()) {
+                <span class="ico bad"><app-icon name="x" [size]="18" /></span>
+                <span class="txt"><b>Annullato</b><small>Questo evento non si gioca</small></span>
+              } @else if (store.started()) {
+                <span class="ico"><app-icon [name]="store.ended() ? 'check' : 'ball'" [size]="18" /></span>
+                <span class="txt"><b>{{ store.ended() ? 'Evento concluso' : 'Si sta giocando' }}</b>
+                  @if (store.myPosition()) { <small>Eri iscritto</small> }</span>
+              } @else if (store.myPosition(); as pos) {
+                <span class="ico" [class.ok]="pos <= store.minPlayers()" [class.extra]="pos > store.minPlayers()">
+                  <b class="tnum">{{ pos }}</b></span>
+                <span class="txt"><b>{{ pos <= store.minPlayers() ? 'Ci sei, in campo' : 'Ci sei, extra' }}</b>
+                  <small [title]="'Fino a ' + when(e.bookings_close_at)">{{ store.closed() ? 'Iscrizioni chiuse' : 'Iscrizioni aperte, chiudono ' + countdown(e.bookings_close_at) }}</small></span>
+                <button class="btn sm" [disabled]="busy()" (click)="setIn(false)">{{ store.closed() ? 'Mi ritiro' : 'Non vengo' }}</button>
+              } @else if (session.punishment()) {
+                <span class="ico bad"><app-icon name="alert" [size]="18" /></span>
+                <span class="txt"><b>Sei in punizione</b><small>Puoi guardare, ma non iscriverti</small></span>
+              } @else if (store.closed()) {
+                <span class="ico"><app-icon name="lock" [size]="18" /></span>
+                <span class="txt"><b>Iscrizioni chiuse</b><small>Per entrare chiedi a un Leader</small></span>
+              } @else if (session.yellowCard()) {
+                <span class="ico warn"><i class="yellow-card" aria-hidden="true"></i></span>
+                <span class="txt"><b>Cartellino giallo</b><small>Salda i campi per iscriverti</small></span>
+                <a class="btn sm" routerLink="/conti">Conti</a>
+              } @else {
+                <span class="ico"><app-icon name="clock" [size]="18" /></span>
+                <span class="txt"><b>{{ store.me()?.status === 'out' ? 'Hai detto di no' : 'Ci sei?' }}</b>
+                  <small [title]="'Fino a ' + when(e.bookings_close_at)">Chiudono {{ countdown(e.bookings_close_at) }}</small></span>
+                <span class="acts">
+                  @if (store.me()?.status !== 'out') {
+                    <button class="btn sm" [disabled]="busy()" (click)="setIn(false)" aria-label="Non ci sono">No</button>
+                  }
+                  <button class="btn sm primary" [disabled]="busy()" (click)="setIn(true)">Ci sono</button>
+                </span>
               }
             </div>
-          }
-        </section>
+          </div>
+        </header>
 
         <nav class="tabs" #tabs aria-label="Sezioni dell'evento" data-lenis-prevent>
           <a routerLink="." [routerLinkActiveOptions]="{ exact: true }" routerLinkActive ariaCurrentWhenActive="page"><app-icon name="users" [size]="18" />Iscritti</a>
@@ -104,17 +112,33 @@ import { EventStore } from './event-store';
   `,
   styles: `
     :host { display: block; }
-    .hero { position: relative; overflow: hidden; border-radius: var(--r-2xl); padding: 8px 16px 18px; color: var(--sport-ink);
+    .hero { position: relative; overflow: hidden; border-radius: var(--r-2xl); padding: 8px 16px 0; color: var(--sport-ink);
       display: flex; flex-direction: column; gap: 4px; box-shadow: var(--card-shadow);
-      /* cielo con il sole; in fondo una riga di mare e la sabbia, dove stanno le etichette: il testo resta sul cielo */
-      background:
-        radial-gradient(circle at 90% 58%, oklch(0.97 0.06 95 / 90%) 0 18px, transparent 19px),
-        linear-gradient(180deg, var(--sport-sky) 0 calc(100% - 58px), var(--sport-sea) calc(100% - 58px) calc(100% - 48px), var(--sport-sand) calc(100% - 48px)); }
-    /* parquet: listelli e, in fondo, la linea del campo */
+      /* cielo con il sole; mare e sabbia sono la fascia in fondo (.shore): il testo resta sul cielo */
+      background: radial-gradient(circle at 90% 34%, oklch(0.97 0.06 95 / 90%) 0 18px, transparent 19px), var(--sport-sky); }
+    /* parquet: listelli su tutto il riquadro, la linea del campo sopra la fascia in fondo */
     .hero.indoor { background:
-        linear-gradient(180deg, transparent 0 calc(100% - 9px), var(--court-line) calc(100% - 9px) calc(100% - 6px), transparent calc(100% - 6px)),
         repeating-linear-gradient(90deg, oklch(1 0 0 / 0%) 0 46px, oklch(0 0 0 / 7%) 46px 48px),
         linear-gradient(180deg, var(--sport-sky), var(--sport-sand)); }
+    .shore { display: flex; flex-direction: column; gap: 12px; margin: 16px -16px 0; padding: 12px 12px 12px;
+      background: var(--sport-sand); border-top: 10px solid var(--sport-sea); }
+    .hero.indoor .shore { background: transparent; border-top: 3px solid var(--court-line); }
+    /* la propria iscrizione: icona, stato in una frase, un'azione */
+    .me { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 8px 8px 10px; border-radius: var(--r-xl);
+      background: oklch(1 0 0 / 82%); color: oklch(0.24 0.03 250); }
+    .me .ico { flex: none; width: 36px; height: 36px; border-radius: 999px; display: grid; place-items: center;
+      background: oklch(0.93 0.015 250); color: oklch(0.4 0.03 250); }
+    .me .ico b { font-size: 0.9375rem; font-weight: 700; }
+    .me .ico.ok { background: oklch(0.9 0.08 155); color: oklch(0.36 0.1 155); }
+    .me .ico.extra { background: oklch(0.92 0.07 85); color: oklch(0.42 0.1 70); }
+    .me .ico.bad { background: oklch(0.92 0.05 27); color: oklch(0.48 0.18 27); }
+    .me .ico.warn { background: oklch(0.94 0.06 95); }
+    .me .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+    .me .txt b { font-weight: 600; font-size: 0.9375rem; }
+    .me .txt small { font-size: 0.8125rem; color: oklch(0.45 0.02 250); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .me .btn { flex: none; background: oklch(1 0 0); color: oklch(0.24 0.03 250); box-shadow: 0 0 0 1px oklch(0.85 0.01 250); }
+    .me .btn.primary { background: var(--primary); color: var(--primary-fg); box-shadow: none; }
+    .me .acts { flex: none; display: flex; gap: 6px; }
     .hero-top { display: flex; align-items: center; justify-content: space-between; margin: 0 -8px 4px; }
     .back { color: var(--sport-ink); }
     .back:hover { background: oklch(1 0 0 / 30%); color: var(--sport-ink); }
@@ -124,12 +148,8 @@ import { EventStore } from './event-store';
     .when { font-weight: 600; text-transform: capitalize; }
     .where { display: inline-flex; align-items: center; gap: 4px; color: inherit; font-weight: 500; text-decoration: none; width: fit-content; }
     .where span { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 4px; }
     .chip { padding: 3px 10px; border-radius: 999px; background: oklch(1 0 0 / 72%); color: oklch(0.25 0.03 240); font-size: 0.8125rem; font-weight: 600; }
-    .cta { display: flex; flex-direction: column; gap: 12px; }
-    .state { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .two { display: flex; gap: 8px; }
-    .two .btn { flex: 1; }
   `,
 })
 export class EventPage implements OnDestroy {

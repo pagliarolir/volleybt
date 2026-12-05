@@ -63,6 +63,7 @@ PWA Angular 21 + Supabase per beach volley e pallavolo del gruppo. Leggi `README
 - Componenti standalone, `ChangeDetectionStrategy.OnPush`, signals, niente zone.js. Negli `effect` leggi solo i segnali che devono farlo ripartire; il resto con `untracked`.
 - Nelle guardie del router chiama `inject()` prima di qualsiasi `await`.
 - Stile: token e classi condivise in `src/styles.scss` (`.page`, `.section`, `.card`, `.rows`/`.row`, `.btn`, `.seg`, `.field`, `.tabs`, `dialog.sheet`, `.badge`, `.skel`...). Riusale prima di creare stili nuovi. Colori sempre dalle variabili (`--bg`, `--fg`, `--card`, `--primary`, `--muted-fg`, `--border`, `--positive`, `--negative`, `--warning`...), mai scritti a mano; testo ≥ 4,5:1. Ogni elemento nuovo va provato nei temi Chiaro, Scuro, Sabbia e Notte.
+- Riquadro dell'evento: la propria iscrizione è una riga dentro la fascia in fondo (`.shore` > `.me`: icona o numero, stato in una frase, un solo pulsante piccolo), non una card a parte.
 - Sezione dell'evento: l'host prende `.sport-beach` o `.sport-indoor`, che cambiano `--primary` e danno `--sport-sky/-sea/-sand/-ink` e `--court`/`--court-line`/`--court-edge`. Nel riquadro in alto il testo resta sul cielo; mare e sabbia (o la linea del parquet) stanno in fondo, sotto le etichette.
 - Campo: `<app-court-half>` e `slotsFor(n)` in `ui/court.ts` (posizioni da 2 a 6, niente ruoli). Due squadre: campo intero con la rete; di più: carosello.
 - Spiegazioni: niente sottotitoli fissi sotto titoli e sezioni; si usa `<app-info-tip [lines]>`.
