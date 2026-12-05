@@ -11,6 +11,9 @@ jobs:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+      # facoltativo: indirizzo del «Session pooler» (Connect nel pannello del progetto), con la password dentro.
+      # Serve quando il database ha solo IPv6: i server di GitHub non lo raggiungono.
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
     steps:
       - uses: actions/checkout@v7
       - uses: supabase/setup-cli@v1
@@ -20,7 +23,13 @@ jobs:
       - run: supabase link --project-ref "$PROJECT_REF"
       # CLI v3: i comandi sul database vanno sul progetto online solo con --remote;
       # in automatico (senza nessuno che confermi) le modifiche al progetto vogliono --yes
-      - run: supabase db push --remote --yes
+      - name: Migrazioni
+        run: |
+          if [ -n "$SUPABASE_DB_URL" ]; then
+            supabase db push --db-url "$SUPABASE_DB_URL" --yes
+          else
+            supabase db push --remote --yes
+          fi
       # le funzioni vanno sul progetto collegato con «supabase link»
       - run: supabase functions deploy push-dispatch --no-verify-jwt --yes
       - run: supabase functions deploy quick-action --no-verify-jwt --yes

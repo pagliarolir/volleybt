@@ -64,7 +64,7 @@ Servono un account GitHub, uno Supabase e uno Vercel, tutti gratuiti. Calcola ci
 - In *Authentication → Emails → Templates → Reset Password* incolla `supabase/templates/recupero-password.html`, con oggetto "Recupera la password di VolleyBT".
 
 **4. Database.** Due strade.
-- *Da GitHub (consigliata)*: crea un token in Supabase (*Account → Access Tokens*) con permessi minimi, poi nel repository aggiungi i secret `SUPABASE_ACCESS_TOKEN` e `SUPABASE_DB_PASSWORD` e la variabile `SUPABASE_PROJECT_REF` (*Settings → Secrets and variables → Actions*). Lancia il workflow **Aggiorna Supabase** dalla scheda *Actions*: applica le migrazioni e pubblica le tre funzioni.
+- *Da GitHub (consigliata)*: crea un token in Supabase (*Account → Access Tokens*) con permessi minimi, poi nel repository aggiungi i secret `SUPABASE_ACCESS_TOKEN` e `SUPABASE_DB_PASSWORD` e la variabile `SUPABASE_PROJECT_REF` (*Settings → Secrets and variables → Actions*). Se il progetto è nuovo, il database ha solo IPv6 e GitHub non lo raggiunge: aggiungi anche il secret `SUPABASE_DB_URL` con l'indirizzo del *Session pooler* (pulsante *Connect* in alto nel progetto → *Session pooler* → URI), sostituendo `[YOUR-PASSWORD]` con la password del database. Lancia il workflow **Aggiorna Supabase** dalla scheda *Actions*: applica le migrazioni e pubblica le tre funzioni.
 - *A mano*: incolla nel *SQL Editor* i file di `supabase/migrations` uno alla volta, in ordine, e pubblica le funzioni con la Supabase CLI.
 
 Se `create extension pg_cron` o `pg_net` dà errore, abilitale da *Database → Extensions* e rilancia.
