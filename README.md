@@ -42,7 +42,7 @@ scripts              variabili per la build su Vercel, segreti del database
 
 **Risultati.** Li segnano i Leader. Con 3 o 5 set si gioca al meglio, con 2 o 4 si giocano tutti. Punti come nella FIPAV: vittoria 3; se si arriva al set decisivo 2 a chi vince e 1 a chi perde; set pari 1 a testa.
 
-**Conti.** Spese divise con debiti semplificati. Si salda con Satispay (copia numero e importo e apre l'app), PayPal.me, bonifico o contanti: i soldi non passano dall'app, chi riceve conferma. La quota dei campi si può inserire anche prima della fine dell'evento; chi non la paga entro le 12 del giorno dopo prende il **cartellino giallo**, che blocca le iscrizioni e manda un promemoria ogni 24 ore. Il **rosso** è la punizione data dai Leader.
+**Conti.** Spese divise con debiti semplificati, ma solo tra chi si deve davvero: se devi a Marco e Marco deve a Luca, paghi direttamente Luca (mai più di una persona in mezzo), e sotto un importo unito si vede da cosa viene. Si salda con Satispay (copia numero e importo e apre l'app), PayPal.me, bonifico o contanti: i soldi non passano dall'app, chi riceve conferma. La quota dei campi si può inserire anche prima della fine dell'evento; chi non la paga entro le 12 del giorno dopo prende il **cartellino giallo**, che blocca le iscrizioni e manda un promemoria ogni 24 ore. Il **rosso** è la punizione data dai Leader.
 
 **Giocatori senza account.** I Leader li aggiungono e possono mandare un link di invito (vale 7 giorni, una volta): chi lo apre collega il suo account e ritrova tutto. Se aveva già un account, i due profili si uniscono.
 

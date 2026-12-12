@@ -188,7 +188,12 @@ export interface PlayerRatings {
 
 /* ---------- Conti ---------- */
 export type PayMethod = 'paypal' | 'iban' | 'satispay' | 'cash';
-export interface PayTransfer { from_id: string; to_id: string; amount_cents: number }
+/** un pezzo di un pagamento da fare: quanto e chi stava in mezzo (vuoto = debito diretto) */
+export interface PayPart { amount_cents: number; via: string[] }
+/** un pagamento da fare: `parts` dice da cosa viene (somma = importo), `pending_cents` quanto è segnato e aspetta conferma */
+export interface PayTransfer { from_id: string; to_id: string; amount_cents: number; parts?: PayPart[]; pending_cents?: number }
+/** un debito girato: from paga to al posto di chi sta in mezzo (prev gli doveva, lui doveva a next) */
+export interface PayRelay { from_id: string; to_id: string; amount_cents: number; prev: string; next: string }
 export interface PaySettlement {
   id: number; from_id: string; to_id: string; amount_cents: number; method: PayMethod;
   status: 'pending' | 'confirmed' | 'rejected'; created_by: string | null; created_at: string; decided_by: string | null; decided_at: string | null;

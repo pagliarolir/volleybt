@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api';
 import { Confirm } from '../core/confirm';
 import { eur, fmtDate, fmtWhen, parseEuro } from '../core/format';
-import { PayMethod, PayMethods, PayOverview, PayTransfer } from '../core/models';
+import { PayMethod, PayMethods, PayOverview, PayPart, PayRelay, PayTransfer } from '../core/models';
 import { Session } from '../core/session';
 import { errorMessage } from '../core/supabase';
 import { Toasts } from '../core/toast';
@@ -71,7 +71,7 @@ function phoneGroups(p: string): string {
         }
 
         <section class="section">
-          <div class="section-head"><h2>Da pagare</h2></div>
+          <div class="section-head"><h2>Da pagare <app-info-tip [lines]="['Se devi a Marco e Marco deve a Luca, paghi direttamente Luca: i conti si uniscono solo così.', 'Se due persone si devono soldi a vicenda, si scalano e resta la differenza.']" /></h2></div>
           @if (myDebts().length) {
             <ul class="rows">
               @for (t of myDebts(); track t.to_id) {
@@ -79,7 +79,12 @@ function phoneGroups(p: string): string {
                   <app-avatar [userId]="t.to_id" [size]="40" />
                   <div class="grow"><b>A {{ session.name(t.to_id) }}</b>
                     @if (waiting(t.to_id); as w) { <span class="sub">Hai segnato {{ eur(w) }}: aspetta la conferma</span> }
-                    @else if (fieldDebt() && t.amount_cents) { <span class="sub">Con la quota dei campi</span> }</div>
+                    @else if (fieldDebt() && t.amount_cents) { <span class="sub">Con la quota dei campi</span> }
+                    @if (merged(t)) {
+                      <ul class="parts" [attr.aria-label]="'Da cosa vengono i ' + eur(t.amount_cents)">
+                        @for (p of t.parts; track $index) { <li><b class="tnum">{{ eur(p.amount_cents) }}</b> {{ p.via.length ? 'che dovevi a ' + session.name(p.via[0]) : 'che gli dovevi' }}</li> }
+                      </ul>
+                    }</div>
                   <b class="amt tnum negative">{{ eur(t.amount_cents) }}</b>
                   <button class="btn sm primary" [disabled]="!!waiting(t.to_id)" (click)="openPay(t)">Salda</button>
                 </li>
@@ -98,7 +103,12 @@ function phoneGroups(p: string): string {
                 <li class="row">
                   <app-avatar [userId]="t.from_id" [size]="40" />
                   <div class="grow"><b>Da {{ session.name(t.from_id) }}</b>
-                    @if (hasCard(t.from_id)) { <span class="sub"><i class="yellow-card" aria-hidden="true"></i> Cartellino giallo</span> }</div>
+                    @if (hasCard(t.from_id)) { <span class="sub"><i class="yellow-card" aria-hidden="true"></i> Cartellino giallo</span> }
+                    @if (merged(t)) {
+                      <ul class="parts" [attr.aria-label]="'Da cosa vengono i ' + eur(t.amount_cents)">
+                        @for (p of t.parts; track $index) { <li><b class="tnum">{{ eur(p.amount_cents) }}</b> {{ p.via.length ? 'che ti doveva ' + session.name(p.via[p.via.length - 1]) : 'che ti doveva' }}</li> }
+                      </ul>
+                    }</div>
                   <b class="amt tnum positive">{{ eur(t.amount_cents) }}</b>
                   <button class="icon-btn" (click)="openCredit(t)" [attr.aria-label]="'Azioni per ' + session.name(t.from_id)"><app-icon name="more" /></button>
                 </li>
@@ -109,6 +119,21 @@ function phoneGroups(p: string): string {
           }
         </section>
 
+        @if (relays().length) {
+          <section class="section">
+            <div class="section-head"><h2>Al posto tuo <app-info-tip [lines]="['Chi ti doveva dei soldi li dà direttamente a chi li dovevi tu.', 'Così tu non devi niente a nessuno per questi importi, e nessuno li deve a te.']" /></h2></div>
+            <ul class="rows">
+              @for (r of relays(); track $index) {
+                <li class="row">
+                  <app-avatar [userId]="r.from_id" [size]="40" />
+                  <div class="grow"><b>{{ session.name(r.from_id) }} dà {{ eur(r.amount_cents) }} a {{ session.name(r.to_id) }}</b>
+                    <span class="sub wrap">{{ session.name(r.prev) }} li doveva a te, tu a {{ session.name(r.next) }}</span></div>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
         @if (d.boss && others().length) {
           <section class="section">
             <div class="section-head"><h2>Tra gli altri <app-info-tip [lines]="['Da Leader vedi tutti i debiti e puoi segnare un pagamento a nome di altri.']" /></h2></div>
@@ -116,7 +141,13 @@ function phoneGroups(p: string): string {
               @for (t of others(); track t.from_id + t.to_id) {
                 <li class="row">
                   <div class="grow"><b>{{ session.name(t.from_id) }} → {{ session.name(t.to_id) }}</b>
-                    @if (hasCard(t.from_id)) { <span class="sub"><i class="yellow-card" aria-hidden="true"></i> Cartellino giallo</span> }</div>
+                    @if (hasCard(t.from_id)) { <span class="sub"><i class="yellow-card" aria-hidden="true"></i> Cartellino giallo</span> }
+                    @if (t.pending_cents) { <span class="sub"><app-icon name="clock" [size]="14" /> {{ eur(t.pending_cents) }} da confermare</span> }
+                    @if (merged(t)) {
+                      <ul class="parts" [attr.aria-label]="'Da cosa vengono i ' + eur(t.amount_cents)">
+                        @for (p of t.parts; track $index) { <li><b class="tnum">{{ eur(p.amount_cents) }}</b> {{ chainText(t, p) }}</li> }
+                      </ul>
+                    }</div>
                   <b class="amt tnum">{{ eur(t.amount_cents) }}</b>
                   <button class="btn sm" [disabled]="busy()" (click)="markOthers(t)">Pagato</button>
                 </li>
@@ -288,6 +319,10 @@ function phoneGroups(p: string): string {
     .row .grow b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .row .sub { display: flex; align-items: center; gap: 6px; }
     .amt { font-weight: 600; white-space: nowrap; }
+    .row .sub.wrap { display: block; white-space: normal; }
+    /* da cosa viene un importo unito, sotto il nome */
+    .parts { list-style: none; margin: 4px 0 0; padding-left: 8px; border-left: 2px solid var(--border); display: grid; gap: 4px; font-size: 0.8125rem; color: var(--muted-fg); }
+    .parts b { color: var(--fg); font-weight: 500; }
     .acts { justify-content: flex-end; min-height: 0; padding-top: 0; }
     .none { padding: 0 4px; font-size: 0.875rem; }
     .way { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--r-xl); background: var(--muted); }
@@ -330,6 +365,29 @@ export class PaymentsPage implements OnInit {
   protected readonly myDebts = computed(() => (this.data()?.transfers ?? []).filter((t) => t.from_id === this.data()!.me));
   protected readonly myCredits = computed(() => (this.data()?.transfers ?? []).filter((t) => t.to_id === this.data()!.me));
   protected readonly others = computed(() => (this.data()?.transfers ?? []).filter((t) => t.from_id !== this.data()!.me && t.to_id !== this.data()!.me));
+  /** i debiti in cui sto in mezzo: qualcuno paga al posto mio chi doveva ricevere da me */
+  protected readonly relays = computed<PayRelay[]>(() => {
+    const d = this.data();
+    const out: PayRelay[] = [];
+    for (const t of d?.transfers ?? []) {
+      for (const p of t.parts ?? []) {
+        const chain = [t.from_id, ...p.via, t.to_id], i = chain.indexOf(d!.me);
+        if (i > 0 && i < chain.length - 1) out.push({ from_id: t.from_id, to_id: t.to_id, amount_cents: p.amount_cents, prev: chain[i - 1], next: chain[i + 1] });
+      }
+    }
+    return out;
+  });
+  /** importo unito: più pezzi, o un debito girato da chi stava in mezzo */
+  protected merged(t: PayTransfer): boolean {
+    const p = t.parts ?? [];
+    return p.length > 1 || p.some((x) => x.via.length > 0);
+  }
+  /** «che Paolo doveva a Marco e Marco a Luca» */
+  protected chainText(t: PayTransfer, p: PayPart): string {
+    const c = [t.from_id, ...p.via, t.to_id].map((x) => this.session.name(x));
+    const hops = c.slice(1).map((to, i) => (i === 0 ? `${c[0]} doveva a ${to}` : `${c[i]} a ${to}`));
+    return 'che ' + (hops.length > 1 ? `${hops.slice(0, -1).join(', ')} e ${hops[hops.length - 1]}` : hops[0]);
+  }
   protected readonly owe = computed(() => this.myDebts().reduce((s, t) => s + t.amount_cents, 0));
   protected readonly owed = computed(() => this.myCredits().reduce((s, t) => s + t.amount_cents, 0));
   protected readonly fieldDebt = computed(() => (this.data()?.field_debt_cents ?? 0) > 0);

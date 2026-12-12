@@ -43,7 +43,9 @@ PWA Angular 21 + Supabase per beach volley e pallavolo del gruppo. Leggi `README
 
 ### Conti
 
-- Spese divise, debiti semplificati (`pay_transfers`), metodi PayPal, IBAN (sempre mascherato agli altri, intero solo con `pay_reveal_iban` a chi deve pagare), Satispay (numero normalizzato con `pay_phone_normalize`) e contanti. I soldi non passano dall'app.
+- Debiti semplificati solo lungo debiti veri (migrazione 8, lo stesso calcolo di calcetto, `pay_plan()`; `pay_transfers()` ne dà gli stessi campi per promemoria, IBAN e cartellini): si parte da quanto si deve ogni coppia (quote meno pagamenti confermati, scalati tra i due), i giri chiusi si annullano, poi si salta chi sta in mezzo, MAI più di una persona (A deve a B e B a C → A paga C). Mai accoppiare i saldi tra persone senza debiti tra loro (il vecchio calcolo: nelle simulazioni il 17% dei pagamenti andava a chi non era creditore). Ogni pagamento da fare ha `parts` (importo e `via`) e `pending_cents`; lo vedono chi paga, chi riceve, chi sta in mezzo («Al posto tuo» nella pagina) e i Leader. Controlli: `supabase/tests/04_conti_piano.sql` (con `pay_plan_check.sql`) e la simulazione con un modello indipendente `supabase/tests/fuzz_conti.py` (da lanciare dopo ogni modifica ai Conti; serve psycopg 3).
+- Niente pagamenti doppi: se chi riceve, o un Leader per altri, segna un pagamento mentre c'è già un «Ho pagato» in attesa della stessa persona, si conferma quello (più la differenza se l'importo è più alto); confermare un pagamento già confermato non dà errore.
+- Spese divise, metodi PayPal, IBAN (sempre mascherato agli altri, intero solo con `pay_reveal_iban` a chi deve pagare), Satispay (numero normalizzato con `pay_phone_normalize`) e contanti. I soldi non passano dall'app.
 - Quota dei campi: spesa con `event_id` (una per evento), anche prima che l'evento finisca. Chi alle 12 del giorno dopo l'evento ha ancora un debito del campo prende il cartellino giallo (`pay_cards_tick`, ogni 5 minuti da `run_scheduler`): blocca le iscrizioni (`VBT02`) e manda un promemoria ogni 24 ore finché non salda con conferma.
 - I dati dei Conti non vanno mai in `core/cache.ts`.
 
