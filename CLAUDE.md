@@ -110,4 +110,6 @@ Niente password, token o chiavi.
 
 ## Pubblicazione
 
-Un push su `main` ricompila e pubblica su Vercel. Le modifiche al database e alle Edge Functions si applicano lanciando il workflow «Aggiorna Supabase» (scheda Actions di GitHub).
+- Ogni modifica passa da un ramo (`claude/<argomento>`) e da una pull request verso `main`, che il proprietario approva e unisce: mai push diretti su `main` (scelta del proprietario, 13/12/2026). Nella PR: cosa cambia, come è stato provato (build, test del database) e se serve aggiornare il database.
+- Le migrazioni si applicano in produzione solo dopo che la PR è stata unita, lanciando il workflow «Aggiorna Supabase» (scheda Actions di GitHub), mai prima.
+- Ogni push su `main` (cioè ogni PR unita) ricompila e pubblica su Vercel.
